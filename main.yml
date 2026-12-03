@@ -15,20 +15,47 @@
     - name: Configure user accounts.
       include_tasks: tasks/users.yml
 
-    - name: Install ZFS and prerequisites.
+    # Ubuntu's kernel includes the ZFS module.
+    - name: Install ZFS kernel module.
       ansible.builtin.package:
         name:
           - linux-headers-generic
           - zfs-dkms
+      when: ansible_facts.distribution != 'Ubuntu'
+      tags: ['zfs']
+
+    - name: Install ZFS and prerequisites.
+      ansible.builtin.package:
+        name:
           - zfsutils-linux
           - samba
       tags: ['zfs']
 
-    - name: Create ZFS pools.
-      ansible.builtin.command:
-        cmd: zpool create {{ item.name }} {{ item.members }} -f
-        creates: /{{ item.name }}
+    - name: Get imported ZFS pools.
+      ansible.builtin.command: zpool list -H -o name
+      register: zfs_imported_pools
+      changed_when: false
+      check_mode: false
+      tags: ['zfs']
+
+    - name: Import existing ZFS pools.
+      ansible.builtin.command: zpool import -d /dev/disk/by-id {{ item.name }}
       loop: "{{ zfs_pools }}"
+      when: item.name not in zfs_imported_pools.stdout_lines
+      register: zfs_pool_import
+      failed_when:
+        - zfs_pool_import.rc != 0
+        - "'no such pool available' not in zfs_pool_import.stderr"
+      changed_when: zfs_pool_import.rc == 0
+      tags: ['zfs']
+
+    - name: Create ZFS pools that don't exist yet.
+      ansible.builtin.command:
+        cmd: zpool create {{ item.item.name }} {{ item.item.members }}
+      loop: "{{ zfs_pool_import.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.rc | default(0) != 0
       tags: ['zfs']
 
     - name: Create volumes for Samba shares.

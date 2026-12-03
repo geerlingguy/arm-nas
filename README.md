@@ -73,6 +73,18 @@ Ensure you have Ansible installed, and can SSH into the NAS using `ssh user@nas-
 ansible-playbook main.yml
 ```
 
+### ZFS pools and OS reinstalls
+
+For each pool in `zfs_pools`, the playbook:
+
+  1. Does nothing if the pool is already imported.
+  2. Imports the pool if it already exists on the drives (e.g. after reinstalling the OS).
+  3. Creates the pool only if no pool with that name is found.
+
+Before reinstalling the OS, run `sudo zpool export [pool_name]` for each pool. If a pool wasn't exported, the import fails and the playbook stops; import it manually with `sudo zpool import -f [pool_name]`, then re-run the playbook.
+
+Pool creation doesn't use `-f`, so it will fail on drives with existing data. Wipe them first with `wipefs -a`.
+
 ## Accessing Samba Shares
 
 After the playbook runs, you should be able to access Samba shares, for example the `hddpool/jupiter` share, by connecting to the server at the path:
