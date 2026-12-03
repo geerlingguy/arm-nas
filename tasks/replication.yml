@@ -41,6 +41,7 @@
     - name: Create pi user on HL15.
       ansible.builtin.user:
         name: pi
+        uid: 1002
         shell: /bin/bash
         create_home: true
         state: present

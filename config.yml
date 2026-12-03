@@ -8,6 +8,7 @@ samba_daemon: smbd
 # zfs_pools: []
 # zfs_samba_shares: []
 # sanoid_conf: ""
+# shared_group_gids: {}  # Optional.
 
 # Ownership for the samba share directories.
 zfs_samba_owner: "{{ ansible_user }}"
