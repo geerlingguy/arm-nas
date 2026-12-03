@@ -6,11 +6,12 @@
   with_items:
     - "nas-sharers"
     - "zowiebox"
+    - "ge"
 
 - name: Make sure Ansible user is in shared groups.
   ansible.builtin.user:
     name: "{{ ansible_user }}"
-    groups: "nas-sharers,zowiebox"
+    groups: "nas-sharers,zowiebox,ge"
     append: true
 
 - name: Create extra users on HL15.
@@ -27,4 +28,4 @@
     - name: zowiebox
       groups: ['zowiebox']
     - name: jpgeerling
-      groups: ['nas-sharers']
+      groups: ['nas-sharers', 'ge']
