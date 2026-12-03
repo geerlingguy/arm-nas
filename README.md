@@ -83,6 +83,8 @@ For each pool in `zfs_pools`, the playbook:
 
 Before reinstalling the OS, run `sudo zpool export [pool_name]` for each pool. If a pool wasn't exported, the import fails and the playbook stops; import it manually with `sudo zpool import -f [pool_name]`, then re-run the playbook.
 
+User and group IDs on nas01 are pinned (`shared_group_gids` in `host_vars`, and `uid` values in `tasks/users.yml` and `tasks/replication.yml`), so file ownership on the pools still matches after a reinstall.
+
 Pool creation doesn't use `-f`, so it will fail on drives with existing data. Wipe them first with `wipefs -a`.
 
 ## Accessing Samba Shares

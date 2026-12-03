@@ -2,6 +2,7 @@
 - name: Create groups for shared accounts.
   ansible.builtin.group:
     name: "{{ item }}"
+    gid: "{{ (shared_group_gids | default({}))[item] | default(omit) }}"
     state: present
   with_items:
     - "nas-sharers"
@@ -17,6 +18,8 @@
 - name: Create extra users on HL15.
   ansible.builtin.user:
     name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    group: "{{ item.group | default(omit) }}"
     groups: "{{ item.groups }}"
     append: true
     shell: /usr/sbin/nologin
@@ -26,6 +29,9 @@
   delegate_to: nas01.mmoffice.net
   with_items:
     - name: zowiebox
+      uid: 1003
+      group: zowiebox
       groups: ['zowiebox']
     - name: jpgeerling
+      uid: 1004
       groups: ['nas-sharers', 'ge']

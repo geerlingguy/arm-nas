@@ -1,6 +1,12 @@
 ---
 # HL15 Variables.
 
+# File ownership on the pools depends on these IDs.
+shared_group_gids:
+  nas-sharers: 1006
+  zowiebox: 1003
+  ge: 1005
+
 # For `members` key, format as the end of the `zpool create` command.
 zfs_pools:
   - name: hddpool
